@@ -10,6 +10,7 @@ description=[h3]What this mod does[/h3]
 description=[list]
 description=[*]Any room a player has explored counts as already spawned, so it is never refilled.
 description=[*]New in 1.1: zombies no longer reappear inside explored rooms when you reload or come back to an area. While an area is unloaded, the game keeps simulating its zombies without knowing about your walls and barricades, and on reload it could put them back inside your base. Now only zombies that were really inside a room when the area was saved come back there.
+description=[*]New in 1.2: the same goes for bases you built yourself. Player-built walls do not make a "room" in the game, so before 1.2 a sealed shack or walled compound counted as outdoors. Now any area fully closed off by walls, doors and windows is protected once you have stood inside it. Break a wall and it is open again.
 description=[*]Rooms nobody has explored still spawn zombies as normal.
 description=[*]Zombies can still wander in through open doors, broken windows or broken barricades. Migration, hordes and events are untouched.
 description=[*]Works on existing saves. Each room is fixed the next time its area loads.

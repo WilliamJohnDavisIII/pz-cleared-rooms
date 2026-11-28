@@ -1,0 +1,9 @@
+name=Cleared Rooms Test Hooks
+id=ClearedRoomsTest
+author=Liam Davis
+modversion=1.0.0
+versionMin=42.22.0
+description=Test-only Lua hooks for Cleared Rooms Stay Clear. Never publish.
+require=\ZombieBuddy,\ClearedRooms
+javaJarFile=media/java/ClearedRoomsTest.jar
+javaPkgName=clearedroomstest

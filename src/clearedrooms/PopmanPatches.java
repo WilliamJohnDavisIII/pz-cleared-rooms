@@ -10,7 +10,8 @@ import zombie.iso.IsoChunk;
  * (wandering, respawn, redistribution) without the player's walls and barricades. When the area loads,
  * ZombiePopulationManager.addZombieStanding / addZombieMoving put them back wherever the population
  * manager says, checking only for a floor and the player's spawn point. Here they also skip any explored
- * room the zombie was not already standing in (see Indoor).
+ * room, or walled-in area a player has claimed, that the zombie was not already standing in (see Indoor
+ * and Enclosed).
  */
 public final class PopmanPatches {
     private PopmanPatches() {}
@@ -54,6 +55,7 @@ public final class PopmanPatches {
         @Patch.OnEnter
         public static void enter() {
             Indoor.worldStopped();
+            Enclosed.worldStopped();
         }
     }
 
@@ -62,6 +64,15 @@ public final class PopmanPatches {
         @Patch.OnEnter
         public static void enter() {
             Indoor.saving();
+            Enclosed.saving();
+        }
+    }
+
+    @Patch(className = "zombie.popman.ZombiePopulationManager", methodName = "updateMain")
+    public static class UpdateMain {
+        @Patch.OnExit
+        public static void exit() {
+            Enclosed.tick();
         }
     }
 }

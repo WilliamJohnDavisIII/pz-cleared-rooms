@@ -76,7 +76,8 @@ public final class Indoor {
     private static void record(IsoZombie z) {
         if (z == null || z.persistentId == 0 || z.isDead() || z.isReanimatedPlayer()) return;
         IsoGridSquare sq = z.getCurrentSquare();
-        if (sq != null && sq.getRoom() != null) inside.add(z.persistentId);
+        if (sq != null && (sq.getRoom() != null || Enclosed.protects(sq.getX(), sq.getY(), sq.getZ())))
+            inside.add(z.persistentId);
     }
 
     /** Before IsoChunk zombies are handed to the population manager (the area unloads). */
@@ -88,8 +89,9 @@ public final class Indoor {
                     for (int y = 0; y < 8; y++)
                         for (int x = 0; x < 8; x++) {
                             IsoGridSquare sq = chunk.getGridSquare(x, y, z);
-                            if (sq == null || sq.getRoom() == null) continue;
+                            if (sq == null) continue;
                             ArrayList<IsoMovingObject> mos = sq.getMovingObjects();
+                            if (mos.isEmpty()) continue;
                             for (int i = 0; i < mos.size(); i++)
                                 if (mos.get(i) instanceof IsoZombie zed) record(zed);
                         }
@@ -137,23 +139,33 @@ public final class Indoor {
 
     /**
      * Whether the population manager may put this zombie on (x, y, z). False only for a square in a room
-     * a player has explored, when the zombie was not in a room when its area was stored.
+     * a player has explored, or in a walled-in area a player has claimed (see Enclosed), when the zombie
+     * was not inside when its area was stored.
      */
     public static boolean allow(float x, float y, float z, int persistentId) {
         try {
             IsoCell cell = IsoWorld.instance == null ? null : IsoWorld.instance.currentCell;
             if (cell == null) return true;
-            IsoGridSquare sq = cell.getGridSquare((int) Math.floor(x), (int) Math.floor(y), (int) Math.floor(z));
+            int sx = (int) Math.floor(x), sy = (int) Math.floor(y), sz = (int) Math.floor(z);
+            IsoGridSquare sq = cell.getGridSquare(sx, sy, sz);
             if (sq == null) return true;
             IsoRoom room = sq.getRoom();
             RoomDef def = room == null ? null : room.def;
             synchronized (Indoor.class) {
                 ensureLoaded();
                 boolean wasInside = persistentId != 0 && inside.remove(persistentId);
-                if (def == null || !def.explored || legacy || wasInside) return true;
+                if (legacy || wasInside) return true;
+                String where;
+                if (def != null) {
+                    if (!def.explored) return true;
+                    where = "explored room " + def.getName();
+                } else {
+                    if (!Enclosed.protects(sx, sy, sz)) return true;
+                    where = "walled-in player area";
+                }
                 if (dropped++ < 200) {
-                    System.out.println("[ClearedRooms] kept zombie " + persistentId + " out of explored room "
-                        + def.getName() + " at " + (int) x + "," + (int) y + "," + (int) z);
+                    System.out.println("[ClearedRooms] kept zombie " + persistentId + " out of " + where
+                        + " at " + sx + "," + sy + "," + sz);
                 }
                 return false;
             }

@@ -25,7 +25,7 @@ for sig in 'private void addZombieStanding(float, float, float, zombie.iso.IsoDi
            'private void addZombieMoving(float, float, float, zombie.iso.IsoDirections, int, zombie.popman.ZombieStateFlags, int, int, int);' \
            'public void removeChunkFromWorld(zombie.iso.IsoChunk);' \
            'public void virtualizeZombie(zombie.characters.IsoZombie);' \
-           'public void save();' 'public void stop();'; do
+           'public void save();' 'public void stop();' 'public void updateMain();'; do
   grep -qF "$sig" <<<"$P" || { echo "error: '$sig' not found in this game version" >&2; exit 1; }
 done
 echo "built $JAR ($(sha256sum "$JAR" | cut -c1-16))"

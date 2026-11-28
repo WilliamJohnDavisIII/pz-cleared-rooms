@@ -45,6 +45,31 @@ Tested in 42.22.2 by calling `addZombieStanding` directly: a zombie not on the l
 explored kitchen, while zombies for an unexplored room and outdoors were created, and the zombies that
 were inside at save time came back after a reload.
 
+## Bases players built themselves (1.2)
+
+Rooms from the map have a `RoomDef`; spaces a player walls in themselves do not, so to the game (and to
+1.1) they are outdoors, and the population manager could still put zombies inside a sealed player-built base.
+The game's room editor that would give them a `RoomDef` is switched off in 42.22.
+
+1.2 protects walled-in areas too. An area is walled in when a flood fill from a square, crossing only edges
+without a wall (the `cutN`/`cutW` flags and door frames, the same test the game's `IsoRegions` uses; doors
+and windows count as walls, open or closed), stays under 4096 squares and 128 tiles across and never reaches
+an unloaded square. Once a player has stood in such an area it is claimed (`clearedrooms_claims.bin` in the
+save) and gets the 1.1 rule: a zombie put back there is created only if it was inside when its area was
+stored. Walled-in pockets nobody has stood in, and anything below ground level or wider than 128 tiles,
+behave as before. Breaking a wall opens the area again.
+
+The game's own `IsoRegions` data looked like the obvious source but cannot be used: after a reload it is
+not ready yet when zombies are put back, and its saved copy of a freshly built base can be stale (in testing,
+only the first of 16 walls was on disk, so the base read as part of the outdoors). The fill runs on the
+live squares instead, only near a claim, and its result is cached briefly.
+
+Tested in 42.22.2 on a 4x4 shack of player walls in open ground: after a real save and reload, two
+zombies standing inside that were not on the inside list were kept out while the world loaded
+(`kept zombie 486 out of walled-in player area`), a zombie that was inside at save time came back, zombies
+outdoors loaded as usual, and after a wall was removed zombies were let in again. `test/` holds the
+test-only hook mod used for this (`CRTest.place` calls `addZombieStanding` directly); never publish it.
+
 ## Install
 
 Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3840342966), or unzip the release into `Zomboid/mods/`.
